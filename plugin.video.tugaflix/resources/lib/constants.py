@@ -5,11 +5,11 @@ TugaFlix Kodi Addon - Constants
 
 ADDON_ID = "plugin.video.tugaflix"
 ADDON_NAME = "TugaFlix"
-ADDON_VERSION = "1.0.7"
+ADDON_VERSION = "1.0.8"
 
 # Base URLs
-BASE_URL = "https://tugaflix.site"
-PLAYER_URL = "https://tuga.best"
+BASE_URL = "https://tugaflix.run"
+PLAYER_URL = "https://tugaflix.run/tugabest"
 
 # User-Agent for HTTP requests
 USER_AGENT = (

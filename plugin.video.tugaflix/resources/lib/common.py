@@ -61,7 +61,7 @@ def http_request(url, method="GET", data=None, headers=None, timeout=30, cookies
         merged_headers.update(headers)
 
     # Add Referer header if not present
-    if "Referer" not in merged_headers and url.startswith("https://tuga.best"):
+    if "Referer" not in merged_headers and url.startswith("https://tugaflix.run/tugabest"):
         merged_headers["Referer"] = f"{BASE_URL}/"
 
     if cookies:

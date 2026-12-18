@@ -5,13 +5,14 @@ TugaFlix Kodi Addon - Provider resolution dispatch.
 
 from __future__ import absolute_import
 
+import re
 import urllib.parse
 
 from resources.lib.providers.streamtape import StreamtapeResolver
 from resources.lib.common import http_request, http_request_follow, clean_html_entities, log
 from resources.lib.constants import PROVIDERS
 
-_REFERER = "https://tugaflix.site/"
+_REFERER = "https://tugaflix.run/"
 _REDIRECT_CODES = (301, 302, 303, 307, 308)
 
 
@@ -87,9 +88,12 @@ def resolve_movie_url(slug, year=None, url=None):
     if url:
         movie_url = url
     else:
-        movie_url = f"{BASE_URL}/filmes/{slug}/"
-        if year:
+        # Avoid doubling the year when the slug already contains it
+        # (e.g. "paper-tiger-2026" + year 2026 -> "paper-tiger-2026-2026").
+        if year and not re.search(rf'-{re.escape(str(year))}(?:-vp)?$', slug or ''):
             movie_url = f"{BASE_URL}/filmes/{slug}-{year}/"
+        else:
+            movie_url = f"{BASE_URL}/filmes/{slug}/"
 
     # Step 1: POST server selection to get the player iframe
     html, code, movie_url = _post(movie_url, {"server_name": "st1"})
@@ -99,7 +103,7 @@ def resolve_movie_url(slug, year=None, url=None):
         return None
 
     # Step 2: Find the tuga.best iframe
-    player_iframe = _extract_iframe_src(html, "tuga.best")
+    player_iframe = _extract_iframe_src(html, "tugabest")
     if not player_iframe:
         log("No tuga.best iframe found on movie page", "error")
         return None
@@ -155,7 +159,7 @@ def resolve_episode_url(series_slug, season, episode, url=None):
         return None
 
     # Find tuga.best iframe (either player/movie.php or player/tv.php)
-    player_iframe = _extract_iframe_src(html, "tuga.best")
+    player_iframe = _extract_iframe_src(html, "tugabest")
     if player_iframe:
         for post_data in ({"submit": "1"}, {"start_video": "1"}):
             html2, _code2, _ = _post(player_iframe, post_data)
